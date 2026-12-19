@@ -1,14 +1,19 @@
-# Local Business Inbox
-A static sales inbox demo by Bhavya Joshi. All initial leads are fictional. No messaging, network requests, backend, credentials or database. Data persists in localStorage for the current browser and origin; clearing site data removes it. Not a secure CRM for sensitive records.
+# Fieldnote | Local Business Inbox
+
+A browser-local sales desk by Bhavya Joshi. Try **Simulate an enquiry** → **Qualified** → **Use today** and **Save follow-up** → **Due now**. All sample records are fictional. Nothing is sent.
 
 ## Run
-Open `index.html` in Chromium, or serve this folder with any static web host. For consistent origin-based storage, use `python -m http.server 8000` and open `http://localhost:8000`. No build or package installation is required for the app.
+Open index.html in a browser or serve this folder with python -m http.server 8000. No runtime build, account, database, API key, app-origin network calls, or backend. Leads persist only for this browser and origin via localStorage; export before clearing site data. This demo is not a secure CRM for sensitive records.
+
+## Design
+Desktop keeps the queue beside the selected lead. On phones, details open in a distinct view with a back control. Search, stage filters and due follow-ups operate on the same local data. This design draws on [Linear triage](https://linear.app/docs/triage) and [Front inbox workflows](https://help.front.com/en/articles/2157). core.js holds CSV, due status, and storage helpers; app.js wires browser interactions.
 
 ## CSV
-Use the exact header `business,contact,status,followup,notes`. Status is New, Contacted, Qualified, Won or Lost. Follow-up is blank or YYYY-MM-DD. Duplicate review matches normalized business and contact; duplicate rows are unchecked by default. Import rejects the entire file if invalid. Export protects against spreadsheet formula injection by prefixing risky fields with an apostrophe, so those fields may not round-trip exactly. Export includes all leads. Reset replaces local data after confirmation.
+Use business,contact,status,followup,notes as the exact header. Allowed stages: New, Contacted, Qualified, Won and Lost. Use blank or YYYY-MM-DD dates. Invalid files are rejected without changes. Duplicate review matches business and contact, ignoring case and extra spaces, with duplicates unchecked by default. Export includes all leads and prefixes spreadsheet formula-like fields with an apostrophe, so those fields may not round-trip exactly.
 
 ## Tests
-`node --test core.test.js` runs dependency-free unit tests. `python browser_test.py` runs integration checks with Python Playwright and Chromium at `/usr/bin/chromium`. CI runs unit tests on push and pull request. Local results: five unit tests passed; see browser test output when running integration checks. No remote CI or deployment is claimed.
+- node --test core.test.js
+- python -m pip install playwright and python -m playwright install chromium; then python browser_test.py. Optionally set CHROMIUM_PATH to an installed Chrome/Chromium binary and SCREENSHOTS to an output folder.
 
-## Deployment
-Publish the directory as static files, with no build command. No real leads should be included in the repository. The demo does not send messages or synchronize across devices.
+## Hosting
+Publish the repository folder as static files, with no build command. The application uses relative asset URLs.
