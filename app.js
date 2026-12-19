@@ -8,7 +8,7 @@ const fixture=[
 ];
 const seed=()=>fixture.map(([business,notes],i)=>({business,notes,contact:'Demo visitor '+(i+1),status:C.statuses[i],followup:i<2?C.date():''}));
 const form=$('form'), split=$('list').parentElement, small=matchMedia('(max-width:700px)');
-let rows, dueOnly=false, active=0, open=false, editing=-1, pending=[];
+let rows, dueOnly=false, active=0, open=false, editing=-1, pending=[], lastDeleted=null;
 const notice=s=>{$('notice').textContent=s};
 const el=(tag,value='',className='')=>{const e=document.createElement(tag);e.textContent=value;if(className)e.className=className;return e};
 const btn=(title,className,action)=>{const b=el('button',title,className);b.type='button';b.onclick=action;return b};
@@ -23,6 +23,19 @@ function localStorageSave(message){try{C.save(localStorage,rows);notice(message)
 function resetFilters(){dueOnly=false;$('filter').value='All';$('search').value=''}
 function setView(isDue){dueOnly=isDue;open=false;render();notice(isDue?'Showing enquiries with follow-ups due today or earlier.':'Showing all enquiries.')}
 $('all-view').onclick=()=>setView(false); $('due-jump').onclick=()=>setView(true);
+function updateUndo(){
+ $('deletion').hidden=!lastDeleted;
+ $('deletion-message').textContent=lastDeleted?'Deleted '+lastDeleted.row.business+'.':'';
+}
+$('undo-delete').onclick=()=>{
+ if(!lastDeleted)return;
+ const {index,row}=lastDeleted;
+ lastDeleted=null;updateUndo();
+ active=Math.min(index,rows.length);
+ rows.splice(active,0,row);
+ resetFilters();open=false;
+ apply(row.business+' restored.','lead-'+active);
+};
 function render(){
  const search=$('search').value.toLowerCase().trim(), stage=$('filter').value, list=$('list'), detail=$('detail');
  const matches=rows.map((r,i)=>({r,i})).filter(({r})=>(stage==='All'||r.status===stage)&&(!dueOnly||C.due(r))&&Object.values(r).join(' ').toLowerCase().includes(search));
@@ -53,7 +66,10 @@ function render(){
  statusLabel.append(status);dateLabel.append(date);fields.append(statusLabel,dateLabel,btn('Use today','quick-date',()=>{date.value=C.date();date.focus()}));
  const actions=el('div','','actions'), save=btn('Save follow-up','primary',()=>{if(!date.reportValidity())return;rows[idx]={...r,followup:date.value};apply(date.value?(C.due(rows[idx])?'Follow-up saved. This lead is now in Due now.':'Follow-up saved for '+date.value+'.'):'Follow-up cleared.',dueOnly?'due-jump':'save-followup')});save.id='save-followup';
  const edit=btn('Edit lead','',()=>openEditor(idx));
- const remove=btn('Delete','remove',()=>{if(confirm('Delete this fictional lead from this browser?')){rows.splice(idx,1);active=-1;open=false;apply('Lead deleted.','search')}});
+ const remove=btn('Delete','remove',()=>{
+  const [row]=rows.splice(idx,1);lastDeleted={row,index:idx};active=-1;open=false;
+  apply('');updateUndo();$('undo-delete').focus();
+ });
  actions.append(save,edit,remove);
  detail.append(back,el('p','LEAD BRIEF','eyebrow'),heading,el('p',r.contact+(C.due(r)?' · Follow-up due':''),'meta'),tag(r.status),brief,fields,actions);
 }
@@ -83,7 +99,7 @@ form.onsubmit=e=>{
  if(editing<0){rows.unshift(r);active=0}else{rows[editing]=r;active=editing}
  resetFilters();open=true;$('editor').close();apply('Lead saved.','lead-heading');
 };
-$('reset').onclick=()=>{if(confirm('Replace all local leads with fictional samples?')){rows=seed();active=0;open=false;resetFilters();apply('Sample enquiries restored.','all-view')}};
+$('reset').onclick=()=>{if(confirm('Replace all local leads with fictional samples?')){rows=seed();active=0;open=false;lastDeleted=null;updateUndo();resetFilters();apply('Sample enquiries restored.','all-view')}};
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([C.csv(rows)],{type:'text/csv'})),a=el('a');a.href=url;a.download='local-business-inbox.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);notice('Exported all local leads.')};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async()=>{

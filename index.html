@@ -19,6 +19,10 @@
 <section class="desk" aria-labelledby="desk-heading">
 <div class="desk-head"><div><p class="eyebrow">YOUR PIPELINE</p><h2 id="desk-heading">Enquiries <span id="count" class="count"></span></h2></div><button id="add" class="secondary"><span aria-hidden="true">＋</span> Add lead</button></div>
 <div class="toolbar"><div class="segments" aria-label="Lead views"><button type="button" id="all-view" aria-pressed="true">All enquiries</button><button type="button" id="due-jump" aria-pressed="false">Due now <span id="due-count"></span></button></div><label class="sr" for="search">Search enquiries</label><input id="search" type="search" placeholder="Search enquiries"><label class="sr" for="filter">Filter by status</label><select id="filter"><option>All</option></select></div>
+<div id="deletion" class="deletion" hidden>
+ <div><p id="deletion-message" role="status"></p><small>Undo stays available until you reload or delete another lead.</small></div>
+ <button type="button" id="undo-delete">Undo delete</button>
+</div>
 <div class="split"><div id="list" class="queue" aria-label="Enquiries list"></div><div id="detail" class="detail" aria-label="Enquiry details"></div></div>
 <details class="bulk"><summary>Data tools</summary><div><button id="import">Import CSV</button><input type="file" id="file" accept=".csv,text/csv" hidden><button id="export">Export CSV</button><button id="reset">Reset demo</button></div></details>
 </section>

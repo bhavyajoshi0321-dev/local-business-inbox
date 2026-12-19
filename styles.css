@@ -3,3 +3,12 @@
 @media(min-width:701px){.welcome{padding:clamp(20px,2.7vw,32px)}.intro h1{font-size:clamp(47px,6.1vw,82px)}.detail{padding:clamp(14px,2.2vw,24px)}}
 @media(max-width:700px){main:has(.split.detail-open) .welcome{display:none}main:has(.split.detail-open) .toolbar{display:none}}
 .quick-date{align-self:end;font-size:12px;white-space:nowrap}
+
+/* Keep recovery in the workflow and visible without a timer. */
+.deletion{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 17px;background:#efe5f3;border-bottom:1px solid var(--line)}
+.deletion[hidden]{display:none}
+.deletion p{font-weight:750;margin:0;overflow-wrap:anywhere}
+.deletion small{display:block;color:var(--muted);font-size:12px}
+.deletion button{flex:none;background:var(--accent);color:#fff;border-color:var(--accent)}
+.deletion button:hover{background:#663c60}
+@media(max-width:700px){.deletion{padding:9px;gap:7px}.deletion p{font-size:13px}}
